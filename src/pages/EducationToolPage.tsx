@@ -4,21 +4,21 @@ import { CinematicBackground } from '../components/CinematicBackground'
 
 // Education components - all 20 education tools
 const EducationComponents: Record<string, React.LazyExoticComponent<React.ComponentType<object>>> = {
-  'math': lazy(() => import('../components/education/math').then(m => ({ default: m.default }))),
-  'science': lazy(() => import('../components/education/science').then(m => ({ default: m.default }))),
-  'history': lazy(() => import('../components/education/history').then(m => ({ default: m.default }))),
-  'geography': lazy(() => import('../components/education/geography').then(m => ({ default: m.default }))),
-  'literature': lazy(() => import('../components/education/literature').then(m => ({ default: m.default }))),
-  'art': lazy(() => import('../components/education/art').then(m => ({ default: m.default }))),
-  'music': lazy(() => import('../components/education/music').then(m => ({ default: m.default }))),
-  'sports': lazy(() => import('../components/education/sports').then(m => ({ default: m.default }))),
-  'technology': lazy(() => import('../components/education/technology').then(m => ({ default: m.default }))),
-  'mathematics': lazy(() => import('../components/education/mathematics').then(m => ({ default: m.default }))),
-  'physics': lazy(() => import('../components/education/physics').then(m => ({ default: m.default }))),
-  'chemistry': lazy(() => import('../components/education/chemistry').then(m => ({ default: m.default }))),
-  'biology': lazy(() => import('../components/education/biology').then(m => ({ default: m.default }))),
-  'math-problems': lazy(() => import('../components/education/mathematics-problems').then(m => ({ default: m.default }))),
-  'logic': lazy(() => import('../components/education/logic').then(m => ({ default: m.default }))),
+  'math': lazy(() => import('../components/education/math')),
+  'science': lazy(() => import('../components/education/science')),
+  'history': lazy(() => import('../components/education/history')),
+  'geography': lazy(() => import('../components/education/geography')),
+  'literature': lazy(() => import('../components/education/literature')),
+  'art': lazy(() => import('../components/education/art')),
+  'music': lazy(() => import('../components/education/music')),
+  'sports': lazy(() => import('../components/education/sports')),
+  'technology': lazy(() => import('../components/education/technology')),
+  'mathematics': lazy(() => import('../components/education/mathematics')),
+  'physics': lazy(() => import('../components/education/physics')),
+  'chemistry': lazy(() => import('../components/education/chemistry')),
+  'biology': lazy(() => import('../components/education/biology')),
+  'math-problems': lazy(() => import('../components/education/mathematics-problems')),
+  'logic': lazy(() => import('../components/education/logic')),
 }
 
 export const EducationToolPage = () => {

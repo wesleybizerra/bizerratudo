@@ -4,21 +4,21 @@ import { CinematicBackground } from '../components/CinematicBackground'
 
 // Quiz components - all quizzes
 const QuizComponents: Record<string, React.LazyExoticComponent<React.ComponentType<object>>> = {
-  'math': lazy(() => import('../components/quizzes/math').then(m => ({ default: m.default }))),
-  'science': lazy(() => import('../components/quizzes/science').then(m => ({ default: m.default }))),
-  'history': lazy(() => import('../components/quizzes/history').then(m => ({ default: m.default }))),
-  'geography': lazy(() => import('../components/quizzes/geography').then(m => ({ default: m.default }))),
-  'literature': lazy(() => import('../components/quizzes/literature').then(m => ({ default: m.default }))),
-  'art': lazy(() => import('../components/quizzes/art').then(m => ({ default: m.default }))),
-  'music': lazy(() => import('../components/quizzes/music').then(m => ({ default: m.default }))),
-  'sports': lazy(() => import('../components/quizzes/sports').then(m => ({ default: m.default }))),
-  'technology': lazy(() => import('../components/quizzes/technology').then(m => ({ default: m.default }))),
-  'pop-culture': lazy(() => import('../components/quizzes/pop-culture').then(m => ({ default: m.default }))),
-  'general': lazy(() => import('../components/quizzes/general').then(m => ({ default: m.default }))),
-  'brazilian': lazy(() => import('../components/quizzes/brazilian').then(m => ({ default: m.default }))),
-  'international': lazy(() => import('../components/quizzes/international').then(m => ({ default: m.default }))),
-  'math-problems': lazy(() => import('../components/education/mathematics-problems').then(m => ({ default: m.default }))),
-  'logic': lazy(() => import('../components/education/logic').then(m => ({ default: m.default }))),
+  'math': lazy(() => import('../components/quizzes/math')),
+  'science': lazy(() => import('../components/quizzes/science')),
+  'history': lazy(() => import('../components/quizzes/history')),
+  'geography': lazy(() => import('../components/quizzes/geography')),
+  'literature': lazy(() => import('../components/quizzes/literature')),
+  'art': lazy(() => import('../components/quizzes/art')),
+  'music': lazy(() => import('../components/quizzes/music')),
+  'sports': lazy(() => import('../components/quizzes/sports')),
+  'technology': lazy(() => import('../components/quizzes/technology')),
+  'pop-culture': lazy(() => import('../components/quizzes/pop-culture')),
+  'general': lazy(() => import('../components/quizzes/general')),
+  'brazilian': lazy(() => import('../components/quizzes/brazilian')),
+  'international': lazy(() => import('../components/quizzes/international')),
+  'math-problems': lazy(() => import('../components/education/mathematics-problems')),
+  'logic': lazy(() => import('../components/education/logic')),
 }
 
 export const QuizToolPage = () => {
