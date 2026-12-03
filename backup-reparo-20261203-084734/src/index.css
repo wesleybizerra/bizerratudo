@@ -1,0 +1,170 @@
+@import 'tailwindcss';
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-light);
+    color: var(--color-dark);
+    transition: background-color 0.3s, color 0.3s;
+  }
+
+  .dark body {
+    background-color: var(--color-dark);
+    color: #f3f4f6;
+  }
+
+  @layer components {
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      font-weight: 500;
+      transition: all 0.2s;
+      outline: none;
+    }
+
+    .btn:focus-visible {
+      box-shadow: 0 0 0 2px white, 0 0 0 4px var(--color-primary);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--color-primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: #4f46e5;
+    }
+
+    .btn-secondary {
+      background-color: var(--color-secondary);
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background-color: #7c3aed;
+    }
+
+    .btn-outline {
+      border: 2px solid var(--color-primary);
+      color: var(--color-primary);
+      background-color: transparent;
+    }
+
+    .btn-outline:hover {
+      background-color: #eef2ff;
+    }
+
+    .btn-ghost {
+      color: #374151;
+      background-color: transparent;
+    }
+
+    .btn-ghost:hover {
+      background-color: #f3f4f6;
+    }
+
+    .card {
+      background-color: white;
+      border-radius: 0.75rem;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+      border: 1px solid #e5e7eb;
+      overflow: hidden;
+      transition: box-shadow 0.3s;
+    }
+
+    .card:hover {
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    .dark .card {
+      background-color: #1f2937;
+      border-color: #374151;
+    }
+
+    .input {
+      width: 100%;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      border: 1px solid #d1d5db;
+      background-color: white;
+      color: #111827;
+      transition: all 0.2s;
+    }
+
+    .input:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--color-primary);
+      border-color: transparent;
+    }
+
+    .dark .input {
+      border-color: #4b5563;
+      background-color: #1f2937;
+      color: #f3f4f6;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.125rem 0.625rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .badge-primary {
+      background-color: #eef2ff;
+      color: #312e81;
+    }
+
+    .dark .badge-primary {
+      background-color: #312e81;
+      color: #c7d2fe;
+    }
+
+    .badge-secondary {
+      background-color: #f5f3ff;
+      color: #5b21b6;
+    }
+
+    .dark .badge-secondary {
+      background-color: #5b21b6;
+      color: #ddd6fe;
+    }
+
+    .text-balance {
+      text-wrap: balance;
+    }
+
+    .animate-fade-in {
+      animation: fade-in 0.3s ease-out;
+    }
+
+    .gradient-text {
+      background: linear-gradient(to right, #4f46e5, #7c3aed);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .glass {
+      background-color: rgba(255,255,255,0.8);
+      backdrop-filter: blur(0.5rem);
+    }
+
+    .dark .glass {
+      background-color: rgba(31,41,55,0.8);
+    }
+  }
+}
