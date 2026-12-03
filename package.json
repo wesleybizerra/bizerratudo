@@ -37,7 +37,7 @@
     "jsonschema": "^1.5.0",
     "jszip": "^3.10.2",
     "lucide-react": "^1.83.0",
-    "pdf-lib": "^1.17.1",
+    "pdf-lib": "1.16.0",
     "pdfjs-dist": "^6.5.438",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
