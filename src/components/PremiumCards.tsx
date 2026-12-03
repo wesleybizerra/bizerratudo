@@ -52,7 +52,7 @@ interface ToolCardProps {
   size?: keyof typeof cardSizes;
 }
 
-export const ToolCard = forwardRef<HTMLDivElement, ToolCardProps>(
+export const ToolCard = forwardRef<HTMLAnchorElement, ToolCardProps>(
   (
     {
       title,
