@@ -19,5 +19,8 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: true
+  },
+  optimizeDeps: {
+    include: ['@pdf-lib/standard-fonts', 'pdf-lib']
   }
 })
