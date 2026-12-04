@@ -46,8 +46,9 @@ export const Header = () => {
       }
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    // Use 'click' instead of 'mousedown' to allow Link onClick to fire first
+    document.addEventListener('click', handleClickOutside);
+    return () => document.removeEventListener('click', handleClickOutside);
   }, []);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
@@ -117,14 +118,14 @@ export const Header = () => {
                     <Link
                       to={`/tools?search=${encodeURIComponent(searchQuery)}`}
                       className="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-800/50 hover:text-white transition-colors"
-                      onClick={() => { setShowSearchResults(false); setSearchFocused(false); }}
+                      onClick={(e) => { e.stopPropagation(); setShowSearchResults(false); setSearchFocused(false); }}
                     >
                       Ver todas as ferramentas
                     </Link>
                     <Link
                       to={`/calculators?search=${encodeURIComponent(searchQuery)}`}
                       className="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-800/50 hover:text-white transition-colors"
-                      onClick={() => { setShowSearchResults(false); setSearchFocused(false); }}
+                      onClick={(e) => { e.stopPropagation(); setShowSearchResults(false); setSearchFocused(false); }}
                     >
                       Ver todas as calculadoras
                     </Link>
@@ -152,7 +153,7 @@ export const Header = () => {
                     <Link
                       key={cat.id}
                       to={cat.href}
-                      onClick={() => setShowCategories(false)}
+                      onClick={(e) => { e.stopPropagation(); setShowCategories(false); }}
                       className="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-800/50 hover:text-white transition-colors flex items-center gap-2"
                     >
                       <span className="text-lg">{cat.icon}</span>
@@ -188,7 +189,7 @@ export const Header = () => {
                 <div className="absolute right-0 top-full mt-2 w-72 bg-gray-900/95 backdrop-blur-xl border border-gray-700/50 rounded-xl shadow-2xl z-50 animate-fade-in py-2">
                   <div className="px-4 py-2 border-b border-gray-700/50 flex items-center justify-between">
                     <h4 className="font-semibold text-white">Favoritos</h4>
-                    <button onClick={() => setShowFavorites(false)} className="text-gray-500 hover:text-white text-sm">Fechar</button>
+                    <button onClick={(e) => { e.stopPropagation(); setShowFavorites(false); }} className="text-gray-500 hover:text-white text-sm">Fechar</button>
                   </div>
                   {favorites.length === 0 ? (
                     <p className="px-4 py-8 text-center text-gray-500">Nenhum favorito ainda</p>
@@ -198,7 +199,7 @@ export const Header = () => {
                         <li key={fav.url}>
                           <Link
                             to={fav.url}
-                            onClick={() => setShowFavorites(false)}
+                            onClick={(e) => { e.stopPropagation(); setShowFavorites(false); }}
                             className={`block px-4 py-2 text-sm transition-colors flex items-center gap-2 ${
                               fav.url === location.pathname
                                 ? 'bg-primary-500/20 text-primary-400'
@@ -232,7 +233,7 @@ export const Header = () => {
                   <div className="px-4 py-2 border-b border-gray-700/50 flex items-center justify-between">
                     <h4 className="font-semibold text-white">Histórico Recente</h4>
                     {history.length > 0 && (
-                      <button onClick={clearHistory} className="text-xs text-gray-500 hover:text-white">Limpar</button>
+                      <button onClick={(e) => { e.stopPropagation(); clearHistory(); }} className="text-xs text-gray-500 hover:text-white">Limpar</button>
                     )}
                   </div>
                   {history.length === 0 ? (
@@ -243,7 +244,7 @@ export const Header = () => {
                         <li key={i}>
                           <Link
                             to={item.url}
-                            onClick={() => setShowHistory(false)}
+                            onClick={(e) => { e.stopPropagation(); setShowHistory(false); }}
                             className={`block px-4 py-2 text-sm transition-colors flex items-center gap-2 ${item.url === location.pathname ? 'bg-primary-500/20 text-primary-400' : 'text-gray-300 hover:bg-gray-800/50 hover:text-white'}`}
                           >
                             <History className="w-4 h-4 text-gray-500 flex-shrink-0" />
@@ -307,7 +308,7 @@ export const Header = () => {
                   <Link
                     key={cat.id}
                     to={cat.href}
-                    onClick={() => setMobileMenuOpen(false)}
+                    onClick={(e) => { e.stopPropagation(); setMobileMenuOpen(false); }}
                     className="block px-4 py-3 rounded-xl text-gray-300 hover:bg-gray-800/50 hover:text-white transition-colors flex items-center gap-3"
                   >
                     <span className="text-2xl">{cat.icon}</span>
@@ -333,7 +334,7 @@ export const Header = () => {
               {/* Favorites */}
               <div className="border-t border-gray-800/50 pt-3">
                 <IconButton
-                  onClick={() => { setShowFavorites(!showFavorites); setMobileMenuOpen(false); }}
+                  onClick={(e) => { e.stopPropagation(); setShowFavorites(!showFavorites); setMobileMenuOpen(false); }}
                   aria-label="Favoritos"
                   variant={showFavorites ? 'primary' : 'ghost'}
                   size="md"
@@ -347,7 +348,7 @@ export const Header = () => {
               {/* History */}
               <div className="border-t border-gray-800/50 pt-3">
                 <IconButton
-                  onClick={() => { setShowHistory(!showHistory); setMobileMenuOpen(false); }}
+                  onClick={(e) => { e.stopPropagation(); setShowHistory(!showHistory); setMobileMenuOpen(false); }}
                   aria-label="Histórico"
                   variant={showHistory ? 'primary' : 'ghost'}
                   size="md"
