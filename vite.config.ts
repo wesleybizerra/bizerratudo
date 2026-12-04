@@ -10,8 +10,8 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': resolve(__dirname, 'src'),
-      'pdf-lib': resolve(__dirname, 'node_modules/pdf-lib/cjs/index.js'),
-      '@pdf-lib/standard-fonts': resolve(__dirname, 'node_modules/@pdf-lib/standard-fonts/lib/index.js')
+      'pdf-lib': 'pdf-lib/cjs/index.js',
+      '@pdf-lib/standard-fonts': '@pdf-lib/standard-fonts/lib/index.js'
     }
   },
   server: {
