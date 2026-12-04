@@ -9,7 +9,8 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      '@': resolve(__dirname, 'src')
+      '@': resolve(__dirname, 'src'),
+      '@pdf-lib/standard-fonts': resolve(__dirname, 'node_modules/@pdf-lib/standard-fonts/es/index.js')
     }
   },
   server: {
@@ -22,6 +23,9 @@ export default defineConfig({
     commonjsOptions: {
       include: [/@pdf-lib\/standard-fonts/, /pdf-lib/],
       transformMixedEsModules: true
+    },
+    rollupOptions: {
+      external: []
     }
   },
   optimizeDeps: {
