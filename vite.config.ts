@@ -24,8 +24,7 @@ export default defineConfig({
       transformMixedEsModules: true
     },
     rollupOptions: {
-      // Externalize @pdf-lib/standard-fonts - pdf-lib CJS requires it but Rolldown can't resolve in CJS context
-      external: ['@pdf-lib/standard-fonts']
+      // Do not externalize @pdf-lib/standard-fonts - it must be bundled for browser compatibility
     }
   },
   optimizeDeps: {
