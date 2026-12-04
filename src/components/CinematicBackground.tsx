@@ -24,7 +24,6 @@ export const CinematicBackground = ({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [particles, setParticles] = useState<Particle[]>([]);
   const prefersReducedMotion = useReducedMotion();
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
@@ -42,6 +41,30 @@ export const CinematicBackground = ({
     'rgba(124, 58, 237, ',   // Purple
     'rgba(16, 185, 129, ',   // Emerald
   ];
+
+  // Use refs for animation loop to avoid triggering re-renders on every frame
+  const particlesRef = useRef<Particle[]>(particles);
+  const dimensionsRef = useRef(dimensions);
+  const lastUpdateRef = useRef<number>(0);
+  const prefersReducedMotionRef = useRef(prefersReducedMotion);
+  const intensityRef = useRef(intensity);
+
+  // Keep refs in sync with state/props
+  useEffect(() => {
+    particlesRef.current = particles;
+  }, [particles]);
+
+  useEffect(() => {
+    dimensionsRef.current = dimensions;
+  }, [dimensions]);
+
+  useEffect(() => {
+    prefersReducedMotionRef.current = prefersReducedMotion;
+  }, [prefersReducedMotion]);
+
+  useEffect(() => {
+    intensityRef.current = intensity;
+  }, [intensity]);
 
   useEffect(() => {
     const updateDimensions = () => {
@@ -78,38 +101,61 @@ export const CinematicBackground = ({
       type: Math.random() > 0.7 ? 'glow' : Math.random() > 0.5 ? 'orb' : 'dot',
     }));
     setParticles(newParticles);
+    particlesRef.current = newParticles;
   }, [dimensions, particleCount, intensity]);
 
-  // Animation loop - only runs when reduced motion is disabled
+  // Animation loop - completely independent of React render cycle
+  // Uses refs for all values, only calls setParticles at ~30fps
   useEffect(() => {
-    if (prefersReducedMotion) return;
-
     let animationFrameId: number;
 
     const animate = () => {
-      setParticles((prevParticles) =>
-        prevParticles.map((particle) => {
-          let newX = particle.x + particle.speedX;
-          let newY = particle.y + particle.speedY;
+      // Check reduced motion from ref (no dependency on React render)
+      if (prefersReducedMotionRef.current) {
+        animationFrameId = requestAnimationFrame(animate);
+        return;
+      }
 
-          // Wrap around edges
-          if (newX < 0) newX = dimensions.width;
-          if (newX > dimensions.width) newX = 0;
-          if (newY < 0) newY = dimensions.height;
-          if (newY > dimensions.height) newY = 0;
+      const now = performance.now();
+      // Throttle state updates to ~30fps (every ~33ms)
+      if (now - lastUpdateRef.current < 33) {
+        animationFrameId = requestAnimationFrame(animate);
+        return;
+      }
+      lastUpdateRef.current = now;
 
-          return { ...particle, x: newX, y: newY };
-        })
-      );
+      const currentDimensions = dimensionsRef.current;
+      if (currentDimensions.width === 0 || currentDimensions.height === 0) {
+        animationFrameId = requestAnimationFrame(animate);
+        return;
+      }
+
+      const newParticles = particlesRef.current.map((particle) => {
+        let newX = particle.x + particle.speedX;
+        let newY = particle.y + particle.speedY;
+
+        // Wrap around edges using current dimensions from ref
+        if (newX < 0) newX = currentDimensions.width;
+        if (newX > currentDimensions.width) newX = 0;
+        if (newY < 0) newY = currentDimensions.height;
+        if (newY > currentDimensions.height) newY = 0;
+
+        return { ...particle, x: newX, y: newY };
+      });
+
+      particlesRef.current = newParticles;
+      // This setState will trigger a re-render, but the animation loop
+      // continues independently via requestAnimationFrame using refs
+      setParticles(newParticles);
 
       animationFrameId = requestAnimationFrame(animate);
     };
 
     animationFrameId = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(animationFrameId);
-  }, [particles, prefersReducedMotion, dimensions.width, dimensions.height]);
+  }, []); // Empty deps - runs once on mount, uses refs for all dynamic values
 
-  // Render loop
+  // Render loop - draws particles from state (updated at ~30fps)
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -192,26 +238,10 @@ export const CinematicBackground = ({
     });
   }, [dimensions, particleCount, intensity, particles]);
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!prefersReducedMotion && !isMobile && containerRef.current) {
-      const rect = containerRef.current.getBoundingClientRect();
-      setMousePos({
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top,
-      });
-    }
-  };
-
-  const handleMouseLeave = () => {
-    setMousePos({ x: -1000, y: -1000 });
-  };
-
   return (
     <div
       ref={containerRef}
       className={`relative min-h-screen ${className}`}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
       style={{ position: 'relative', zIndex: 0, isolation: 'isolate' }}
     >
       {/* Base gradient background - ensures coverage even before canvas loads */}
