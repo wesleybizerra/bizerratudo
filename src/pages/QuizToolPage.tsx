@@ -38,7 +38,7 @@ export const QuizToolPage = () => {
 
     importFn()
       .then((module) => {
-        setComponent(() => module.default)
+        setComponent(module.default)
         setLoading(false)
       })
       .catch((err) => {
