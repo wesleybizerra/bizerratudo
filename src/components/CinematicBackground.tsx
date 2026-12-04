@@ -24,7 +24,6 @@ export const CinematicBackground = ({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
-  const [particles, setParticles] = useState<Particle[]>([]);
   const prefersReducedMotion = useReducedMotion();
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
 
@@ -43,17 +42,16 @@ export const CinematicBackground = ({
   ];
 
   // Use refs for animation loop to avoid triggering re-renders on every frame
-  const particlesRef = useRef<Particle[]>(particles);
+  const particlesRef = useRef<Particle[]>([]);
   const dimensionsRef = useRef(dimensions);
   const lastUpdateRef = useRef<number>(0);
   const prefersReducedMotionRef = useRef(prefersReducedMotion);
   const intensityRef = useRef(intensity);
+  const particleCountRef = useRef(particleCount);
+  const colorsRef = useRef(colors);
+  const initializedRef = useRef(false);
 
   // Keep refs in sync with state/props
-  useEffect(() => {
-    particlesRef.current = particles;
-  }, [particles]);
-
   useEffect(() => {
     dimensionsRef.current = dimensions;
   }, [dimensions]);
@@ -65,6 +63,10 @@ export const CinematicBackground = ({
   useEffect(() => {
     intensityRef.current = intensity;
   }, [intensity]);
+
+  useEffect(() => {
+    particleCountRef.current = particleCount;
+  }, [particleCount]);
 
   useEffect(() => {
     const updateDimensions = () => {
@@ -87,25 +89,27 @@ export const CinematicBackground = ({
     return () => window.removeEventListener('resize', updateDimensions);
   }, []);
 
-  // Initialize particles
+  // Initialize particles once
   useEffect(() => {
+    if (initializedRef.current) return;
     if (dimensions.width === 0 || dimensions.height === 0) return;
-    const newParticles: Particle[] = Array.from({ length: particleCount }, () => ({
+
+    const newParticles: Particle[] = Array.from({ length: particleCountRef.current }, () => ({
       x: Math.random() * dimensions.width,
       y: Math.random() * dimensions.height,
       size: Math.random() * 3 + 1,
       speedX: (Math.random() - 0.5) * 0.5,
       speedY: (Math.random() - 0.5) * 0.5,
       opacity: Math.random() * 0.5 + 0.1,
-      color: colors[Math.floor(Math.random() * colors.length)],
+      color: colorsRef.current[Math.floor(Math.random() * colorsRef.current.length)],
       type: Math.random() > 0.7 ? 'glow' : Math.random() > 0.5 ? 'orb' : 'dot',
     }));
-    setParticles(newParticles);
     particlesRef.current = newParticles;
-  }, [dimensions, particleCount, intensity]);
+    initializedRef.current = true;
+  }, [dimensions]);
 
   // Animation loop - completely independent of React render cycle
-  // Uses refs for all values, only calls setParticles at ~30fps
+  // Uses refs for all values, NEVER calls setState
   useEffect(() => {
     let animationFrameId: number;
 
@@ -117,7 +121,7 @@ export const CinematicBackground = ({
       }
 
       const now = performance.now();
-      // Throttle state updates to ~30fps (every ~33ms)
+      // Throttle to ~30fps (every ~33ms)
       if (now - lastUpdateRef.current < 33) {
         animationFrameId = requestAnimationFrame(animate);
         return;
@@ -130,6 +134,7 @@ export const CinematicBackground = ({
         return;
       }
 
+      // Update particles in ref only - NO setState
       const newParticles = particlesRef.current.map((particle) => {
         let newX = particle.x + particle.speedX;
         let newY = particle.y + particle.speedY;
@@ -144,99 +149,102 @@ export const CinematicBackground = ({
       });
 
       particlesRef.current = newParticles;
-      // This setState will trigger a re-render, but the animation loop
-      // continues independently via requestAnimationFrame using refs
-      setParticles(newParticles);
+
+      // Draw directly to canvas - NO setParticles call
+      drawParticles(newParticles);
 
       animationFrameId = requestAnimationFrame(animate);
+    };
+
+    const drawParticles = (particles: Particle[]) => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const dpr = window.devicePixelRatio;
+      const currentIntensity = intensityRef.current;
+
+      // Clear canvas
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw static background gradient
+      const gradient = ctx.createRadialGradient(
+        canvas.width / 2,
+        canvas.height / 2,
+        0,
+        canvas.width / 2,
+        canvas.height / 2,
+        Math.max(canvas.width, canvas.height)
+      );
+      gradient.addColorStop(0, 'rgba(5, 8, 22, 1)');
+      gradient.addColorStop(0.3, 'rgba(15, 23, 42, 0.95)');
+      gradient.addColorStop(0.6, 'rgba(30, 41, 59, 0.9)');
+      gradient.addColorStop(1, 'rgba(5, 8, 22, 1)');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Draw subtle grid lines
+      if (currentIntensity !== 'low') {
+        ctx.strokeStyle = 'rgba(37, 99, 235, 0.03)';
+        ctx.lineWidth = 1;
+        const gridSize = 80 * dpr;
+        for (let x = 0; x < canvas.width; x += gridSize) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, canvas.height);
+          ctx.stroke();
+        }
+        for (let y = 0; y < canvas.height; y += gridSize) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(canvas.width, y);
+          ctx.stroke();
+        }
+      }
+
+      // Draw animated particles
+      particles.forEach((particle) => {
+        const size = particle.size * dpr;
+        const x = particle.x * dpr;
+        const y = particle.y * dpr;
+        const opacity = particle.opacity;
+
+        ctx.save();
+        ctx.globalAlpha = opacity;
+
+        if (particle.type === 'glow') {
+          const glowGradient = ctx.createRadialGradient(x, y, 0, x, y, size * 4);
+          glowGradient.addColorStop(0, particle.color + '0.4)');
+          glowGradient.addColorStop(0.5, particle.color + '0.15)');
+          glowGradient.addColorStop(1, particle.color + '0)');
+          ctx.fillStyle = glowGradient;
+          ctx.beginPath();
+          ctx.arc(x, y, size * 4, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (particle.type === 'orb') {
+          const orbGradient = ctx.createRadialGradient(x, y, 0, x, y, size * 2);
+          orbGradient.addColorStop(0, particle.color + '0.6)');
+          orbGradient.addColorStop(1, particle.color + '0)');
+          ctx.fillStyle = orbGradient;
+          ctx.beginPath();
+          ctx.arc(x, y, size * 2, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = particle.color + `${Math.round(opacity * 255).toString(16).padStart(2, '0')})`;
+          ctx.beginPath();
+          ctx.arc(x, y, size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      });
     };
 
     animationFrameId = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(animationFrameId);
   }, []); // Empty deps - runs once on mount, uses refs for all dynamic values
-
-  // Render loop - draws particles from state (updated at ~30fps)
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const dpr = window.devicePixelRatio;
-
-    // Draw static background gradient
-    const gradient = ctx.createRadialGradient(
-      canvas.width / 2,
-      canvas.height / 2,
-      0,
-      canvas.width / 2,
-      canvas.height / 2,
-      Math.max(canvas.width, canvas.height)
-    );
-    gradient.addColorStop(0, 'rgba(5, 8, 22, 1)');
-    gradient.addColorStop(0.3, 'rgba(15, 23, 42, 0.95)');
-    gradient.addColorStop(0.6, 'rgba(30, 41, 59, 0.9)');
-    gradient.addColorStop(1, 'rgba(5, 8, 22, 1)');
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // Draw subtle grid lines
-    if (intensity !== 'low') {
-      ctx.strokeStyle = 'rgba(37, 99, 235, 0.03)';
-      ctx.lineWidth = 1;
-      const gridSize = 80 * dpr;
-      for (let x = 0; x < canvas.width; x += gridSize) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, canvas.height);
-        ctx.stroke();
-      }
-      for (let y = 0; y < canvas.height; y += gridSize) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(canvas.width, y);
-        ctx.stroke();
-      }
-    }
-
-    // Draw animated particles
-    particles.forEach((particle) => {
-      const size = particle.size * dpr;
-      const x = particle.x * dpr;
-      const y = particle.y * dpr;
-      const opacity = particle.opacity;
-
-      ctx.save();
-      ctx.globalAlpha = opacity;
-
-      if (particle.type === 'glow') {
-        const glowGradient = ctx.createRadialGradient(x, y, 0, x, y, size * 4);
-        glowGradient.addColorStop(0, particle.color + '0.4)');
-        glowGradient.addColorStop(0.5, particle.color + '0.15)');
-        glowGradient.addColorStop(1, particle.color + '0)');
-        ctx.fillStyle = glowGradient;
-        ctx.beginPath();
-        ctx.arc(x, y, size * 4, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (particle.type === 'orb') {
-        const orbGradient = ctx.createRadialGradient(x, y, 0, x, y, size * 2);
-        orbGradient.addColorStop(0, particle.color + '0.6)');
-        orbGradient.addColorStop(1, particle.color + '0)');
-        ctx.fillStyle = orbGradient;
-        ctx.beginPath();
-        ctx.arc(x, y, size * 2, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        ctx.fillStyle = particle.color + `${Math.round(opacity * 255).toString(16).padStart(2, '0')})`;
-        ctx.beginPath();
-        ctx.arc(x, y, size, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      ctx.restore();
-    });
-  }, [dimensions, particleCount, intensity, particles]);
 
   return (
     <div
