@@ -18,7 +18,11 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
-    sourcemap: true
+    sourcemap: true,
+    commonjsOptions: {
+      include: [/@pdf-lib\/standard-fonts/, /pdf-lib/],
+      transformMixedEsModules: true
+    }
   },
   optimizeDeps: {
     include: ['@pdf-lib/standard-fonts', 'pdf-lib']
