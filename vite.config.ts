@@ -5,11 +5,19 @@ import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url))
-const require = createRequire(import.meta.url)
 
 // Resolve paths at config time using Node's module resolution
-const pdfLibCjsPath = require.resolve('pdf-lib/cjs/index.js')
-const standardFontsLibPath = require.resolve('@pdf-lib/standard-fonts/lib/index.js')
+// Use try-catch to handle cases where require.resolve might fail (e.g., on Netlify)
+let pdfLibCjsPath = 'pdf-lib/cjs/index.js'
+let standardFontsLibPath = '@pdf-lib/standard-fonts/lib/index.js'
+
+try {
+  const require = createRequire(import.meta.url)
+  pdfLibCjsPath = require.resolve('pdf-lib/cjs/index.js')
+  standardFontsLibPath = require.resolve('@pdf-lib/standard-fonts/lib/index.js')
+} catch {
+  // Fallback to string paths that work with Vite's resolver
+}
 
 export default defineConfig({
   plugins: [react()],
