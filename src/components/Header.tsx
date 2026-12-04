@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Search, Settings, Sun, Moon, History, Star, Menu, X, ChevronDown } from 'lucide-react';
 import { useTheme } from '../hooks/useTheme';
@@ -26,6 +26,8 @@ export const Header = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearchResults, setShowSearchResults] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
+  const [showCategories, setShowCategories] = useState(false);
+  const categoriesRef = useRef<HTMLDivElement>(null);
 
   // Update history when location changes
   useEffect(() => {
@@ -35,6 +37,18 @@ export const Header = () => {
       addToHistory(title, location.pathname);
     }
   }, [location.pathname, addToHistory]);
+
+  // Close categories dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (categoriesRef.current && !categoriesRef.current.contains(event.target as Node)) {
+        setShowCategories(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -55,6 +69,7 @@ export const Header = () => {
     setShowFavorites(false);
     setShowHistory(false);
     setShowSearchResults(false);
+    setShowCategories(false);
   };
 
   return (
@@ -122,26 +137,30 @@ export const Header = () => {
           {/* Desktop Actions */}
           <div className="hidden lg:flex items-center gap-2">
             {/* Categories Dropdown */}
-            <div className="relative group">
+            <div className="relative" ref={categoriesRef}>
               <GhostButton
                 leftIcon={<span className="text-lg">📚</span>}
-                rightIcon={<ChevronDown className="w-4 h-4" />}
+                rightIcon={<ChevronDown className={`w-4 h-4 transition-transform ${showCategories ? 'rotate-180' : ''}`} />}
+                onClick={() => setShowCategories(!showCategories)}
                 className="group"
               >
                 Categorias
               </GhostButton>
-              <div className="absolute right-0 top-full mt-2 w-48 bg-gray-900/95 backdrop-blur-xl border border-gray-700/50 rounded-xl shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 animate-fade-in py-2">
-                {CATEGORIES.map(cat => (
-                  <Link
-                    key={cat.id}
-                    to={cat.href}
-                    className="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-800/50 hover:text-white transition-colors flex items-center gap-2"
-                  >
-                    <span className="text-lg">{cat.icon}</span>
-                    {cat.label}
-                  </Link>
-                ))}
-              </div>
+              {showCategories && (
+                <div className="absolute right-0 top-full mt-2 w-48 bg-gray-900/95 backdrop-blur-xl border border-gray-700/50 rounded-xl shadow-2xl z-50 animate-fade-in py-2">
+                  {CATEGORIES.map(cat => (
+                    <Link
+                      key={cat.id}
+                      to={cat.href}
+                      onClick={() => setShowCategories(false)}
+                      className="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-800/50 hover:text-white transition-colors flex items-center gap-2"
+                    >
+                      <span className="text-lg">{cat.icon}</span>
+                      {cat.label}
+                    </Link>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Theme Toggle */}
