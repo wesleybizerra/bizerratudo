@@ -18,9 +18,6 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
-    sourcemap: true,
-    rolldownOptions: {
-      external: ['@pdf-lib/standard-fonts']
-    }
+    sourcemap: true
   }
 })
