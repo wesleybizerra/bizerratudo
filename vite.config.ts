@@ -7,7 +7,6 @@ import { createRequire } from 'node:module'
 const __dirname = fileURLToPath(new URL('.', import.meta.url))
 
 // Resolve pdf-lib CJS entry point at config time
-// @pdf-lib/standard-fonts is left unaliased - let Vite resolve it naturally
 let pdfLibCjsPath = 'pdf-lib'
 
 try {
@@ -37,7 +36,9 @@ export default defineConfig({
       transformMixedEsModules: true
     },
     rollupOptions: {
-      external: []
+      // Externalize @pdf-lib/standard-fonts - pdf-lib CJS requires it but Rolldown can't resolve in CJS context
+      // It will be available at runtime via node_modules
+      external: ['@pdf-lib/standard-fonts']
     }
   },
   optimizeDeps: {
