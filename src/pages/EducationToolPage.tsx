@@ -1,38 +1,66 @@
-import React, { Suspense, lazy } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
 import { CinematicBackground } from '../components/CinematicBackground'
 
 // Education components - all 20 education tools
-const EducationComponents: Record<string, React.LazyExoticComponent<React.ComponentType<object>>> = {
-  'math': lazy(() => import('../components/education/math')),
-  'science': lazy(() => import('../components/education/science')),
-  'history': lazy(() => import('../components/education/history')),
-  'geography': lazy(() => import('../components/education/geography')),
-  'literature': lazy(() => import('../components/education/literature')),
-  'art': lazy(() => import('../components/education/art')),
-  'music': lazy(() => import('../components/education/music')),
-  'sports': lazy(() => import('../components/education/sports')),
-  'technology': lazy(() => import('../components/education/technology')),
-  'mathematics': lazy(() => import('../components/education/mathematics')),
-  'physics': lazy(() => import('../components/education/physics')),
-  'chemistry': lazy(() => import('../components/education/chemistry')),
-  'biology': lazy(() => import('../components/education/biology')),
-  'math-problems': lazy(() => import('../components/education/mathematics-problems')),
-  'logic': lazy(() => import('../components/education/logic')),
+const EducationComponents: Record<string, () => Promise<{ default: React.ComponentType<object> }>> = {
+  'math': () => import('../components/education/math'),
+  'science': () => import('../components/education/science'),
+  'history': () => import('../components/education/history'),
+  'geography': () => import('../components/education/geography'),
+  'literature': () => import('../components/education/literature'),
+  'art': () => import('../components/education/art'),
+  'music': () => import('../components/education/music'),
+  'sports': () => import('../components/education/sports'),
+  'technology': () => import('../components/education/technology'),
+  'mathematics': () => import('../components/education/mathematics'),
+  'physics': () => import('../components/education/physics'),
+  'chemistry': () => import('../components/education/chemistry'),
+  'biology': () => import('../components/education/biology'),
+  'math-problems': () => import('../components/education/mathematics-problems'),
+  'logic': () => import('../components/education/logic'),
 }
 
 export const EducationToolPage = () => {
   const { tool } = useParams<{ tool: string }>()
+  const [Component, setComponent] = useState<React.ComponentType<object> | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<Error | null>(null)
 
-  const Component = EducationComponents[tool || '']
+  useEffect(() => {
+    const importFn = EducationComponents[tool || '']
+    if (!importFn) {
+      setLoading(false)
+      return
+    }
+
+    setLoading(true)
+    setError(null)
+    setComponent(null)
+
+    importFn()
+      .then((module) => {
+        setComponent(() => module.default)
+        setLoading(false)
+      })
+      .catch((err) => {
+        setError(err)
+        setLoading(false)
+      })
+  }, [tool])
 
   return (
     <CinematicBackground intensity="medium">
       <div className="min-h-screen bg-transparent">
         {Component ? (
-          <Suspense fallback={<div className="p-8 text-center">Carregando...</div>}>
-            <Component />
-          </Suspense>
+          <Component />
+        ) : loading ? (
+          <div className="p-8 text-center">Carregando...</div>
+        ) : error ? (
+          <div className="max-w-4xl mx-auto p-6 text-center text-red-500">
+            <h2 className="text-2xl font-bold mb-4">Erro ao carregar ferramenta educacional</h2>
+            <p>{error.message}</p>
+          </div>
         ) : (
           <div className="max-w-4xl mx-auto p-6 text-center">
             <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-200 mb-4">

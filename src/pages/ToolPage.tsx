@@ -1,137 +1,154 @@
-import React, { Suspense, lazy } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
 import { CinematicBackground } from '../components/CinematicBackground'
 
-const ToolComponents: Record<string, React.LazyExoticComponent<React.ComponentType<object>>> = {
+// All tool components
+const ToolComponents: Record<string, () => Promise<{ default: React.ComponentType<object> }>> = {
   // PDF tools
-  'pdf-join': lazy(() => import('../tools/pdf/PdfJoin')),
-  'pdf-split': lazy(() => import('../tools/pdf/PdfSplit')),
-  'pdf-extract': lazy(() => import('../tools/pdf/PdfExtract')),
-  'pdf-rotate': lazy(() => import('../tools/pdf/PdfRotate')),
-  'pdf-delete': lazy(() => import('../tools/pdf/PdfDelete')),
-  'pdf-images': lazy(() => import('../tools/pdf/PdfImages')),
-  'pdf-compress': lazy(() => import('../tools/pdf/PdfCompress')),
-  'pdf-reorder': lazy(() => import('../tools/pdf/PdfReorder')),
-  'pdf-pdf': lazy(() => import('../tools/pdf/PdfPdf')),
-  'pdf-watermark': lazy(() => import('../tools/pdf/PdfWatermark')),
-  'pdf-number': lazy(() => import('../tools/pdf/PdfNumber')),
-  'pdf-view': lazy(() => import('../tools/pdf/PdfView')),
+  'pdf-join': () => import('../tools/pdf/PdfJoin'),
+  'pdf-split': () => import('../tools/pdf/PdfSplit'),
+  'pdf-extract': () => import('../tools/pdf/PdfExtract'),
+  'pdf-rotate': () => import('../tools/pdf/PdfRotate'),
+  'pdf-delete': () => import('../tools/pdf/PdfDelete'),
+  'pdf-images': () => import('../tools/pdf/PdfImages'),
+  'pdf-compress': () => import('../tools/pdf/PdfCompress'),
+  'pdf-reorder': () => import('../tools/pdf/PdfReorder'),
+  'pdf-pdf': () => import('../tools/pdf/PdfPdf'),
+  'pdf-watermark': () => import('../tools/pdf/PdfWatermark'),
+  'pdf-number': () => import('../tools/pdf/PdfNumber'),
+  'pdf-view': () => import('../tools/pdf/PdfView'),
 
   // Image tools
-  'image-compress': lazy(() => import('../tools/images/ImageCompress')),
-  'image-resize': lazy(() => import('../tools/images/ImageResize')),
-  'image-jpg-png': lazy(() => import('../tools/images/ImageJpgToPng')),
-  'image-png-jpg': lazy(() => import('../tools/images/ImagePngToJpg')),
-  'image-webp': lazy(() => import('../tools/images/ImageToWebp')),
-  'image-crop': lazy(() => import('../tools/images/ImageCrop')),
-  'image-bg': lazy(() => import('../tools/images/ImageBg')),
-  'image-rotate': lazy(() => import('../tools/images/ImageRotate')),
-  'image-mirror': lazy(() => import('../tools/images/ImageMirror')),
-  'image-watermark': lazy(() => import('../tools/images/ImageWatermark')),
-  'image-brightness': lazy(() => import('../tools/images/ImageBrightness')),
-  'image-filter': lazy(() => import('../tools/images/ImageFilter')),
-  'image-stickers': lazy(() => import('../tools/images/ImageStickers')),
+  'image-compress': () => import('../tools/images/ImageCompress'),
+  'image-resize': () => import('../tools/images/ImageResize'),
+  'image-jpg-png': () => import('../tools/images/ImageJpgToPng'),
+  'image-png-jpg': () => import('../tools/images/ImagePngToJpg'),
+  'image-webp': () => import('../tools/images/ImageToWebp'),
+  'image-crop': () => import('../tools/images/ImageCrop'),
+  'image-bg': () => import('../tools/images/ImageBg'),
+  'image-rotate': () => import('../tools/images/ImageRotate'),
+  'image-mirror': () => import('../tools/images/ImageMirror'),
+  'image-watermark': () => import('../tools/images/ImageWatermark'),
+  'image-brightness': () => import('../tools/images/ImageBrightness'),
+  'image-filter': () => import('../tools/images/ImageFilter'),
+  'image-stickers': () => import('../tools/images/ImageStickers'),
 
   // Text tools
-  'text-count': lazy(() => import('../tools/text/TextCounter')),
-  'text-uppercase': lazy(() => import('../tools/text/CaseConverter')),
-  'text-lowercase': lazy(() => import('../tools/text/CaseConverter')),
-  'text-duplicate-spaces': lazy(() => import('../tools/text/DuplicateSpacesRemover')),
-  'text-duplicate-lines': lazy(() => import('../tools/text/DuplicateRemover')),
-  'text-compare': lazy(() => import('../tools/text/TextComparator')),
-  'text-alphabetical': lazy(() => import('../tools/text/AlphabeticalOrganizer')),
-  'text-lorem': lazy(() => import('../tools/text/LoremIpsumGenerator')),
-  'text-word-substitute': lazy(() => import('../tools/text/WordSubstitute')),
+  'text-count': () => import('../tools/text/TextCounter'),
+  'text-uppercase': () => import('../tools/text/CaseConverter'),
+  'text-lowercase': () => import('../tools/text/CaseConverter'),
+  'text-duplicate-spaces': () => import('../tools/text/DuplicateSpacesRemover'),
+  'text-duplicate-lines': () => import('../tools/text/DuplicateRemover'),
+  'text-compare': () => import('../tools/text/TextComparator'),
+  'text-alphabetical': () => import('../tools/text/AlphabeticalOrganizer'),
+  'text-lorem': () => import('../tools/text/LoremIpsumGenerator'),
+  'text-word-substitute': () => import('../tools/text/WordSubstitute'),
 
   // Programming tools
-  'json-format': lazy(() => import('../tools/programming/JsonFormatter')),
-  'json-validate': lazy(() => import('../tools/programming/JsonValidator')),
-  'html-format': lazy(() => import('../tools/programming/HtmlFormatter')),
-  'css-format': lazy(() => import('../tools/programming/CssFormatter')),
-  'js-format': lazy(() => import('../tools/programming/JsFormatter')),
-  'base64-encode': lazy(() => import('../tools/programming/Base64Encoder')),
-  'base64-decode': lazy(() => import('../tools/programming/Base64Encoder')),
-  'uuid-generate': lazy(() => import('../tools/programming/UuidGenerator')),
-  'hash-generate': lazy(() => import('../tools/programming/HashGenerator')),
-  'url-encode': lazy(() => import('../tools/programming/UrlEncoder')),
-  'url-decode': lazy(() => import('../tools/programming/UrlEncoder')),
+  'json-format': () => import('../tools/programming/JsonFormatter'),
+  'json-validate': () => import('../tools/programming/JsonValidator'),
+  'html-format': () => import('../tools/programming/HtmlFormatter'),
+  'css-format': () => import('../tools/programming/CssFormatter'),
+  'js-format': () => import('../tools/programming/JsFormatter'),
+  'base64-encode': () => import('../tools/programming/Base64Encoder'),
+  'base64-decode': () => import('../tools/programming/Base64Encoder'),
+  'uuid-generate': () => import('../tools/programming/UuidGenerator'),
+  'hash-generate': () => import('../tools/programming/HashGenerator'),
+  'url-encode': () => import('../tools/programming/UrlEncoder'),
+  'url-decode': () => import('../tools/programming/UrlEncoder'),
 
   // Generators
-  'qr-code': lazy(() => import('../tools/generators/QrCodeGenerator')),
-  'password-generate': lazy(() => import('../tools/generators/PasswordGenerate')),
-  'barcode-generate': lazy(() => import('../tools/generators/BarcodeGenerate')),
-  'color-palette': lazy(() => import('../tools/generators/ColorPalette')),
-  'gradient-generate': lazy(() => import('../tools/generators/GradientGenerate')),
-  'whatsapp-link': lazy(() => import('../tools/generators/WhatsappLink')),
-  'random-name': lazy(() => import('../tools/generators/RandomNameGenerator')),
-  'random-number': lazy(() => import('../tools/utils/RandomNumberGenerator')),
+  'qr-code': () => import('../tools/generators/QrCodeGenerator'),
+  'password-generate': () => import('../tools/generators/PasswordGenerate'),
+  'barcode-generate': () => import('../tools/generators/BarcodeGenerate'),
+  'color-palette': () => import('../tools/generators/ColorPalette'),
+  'gradient-generate': () => import('../tools/generators/GradientGenerate'),
+  'whatsapp-link': () => import('../tools/generators/WhatsappLink'),
+  'random-name': () => import('../tools/generators/RandomNameGenerator'),
+  'random-number': () => import('../tools/utils/RandomNumberGenerator'),
 
   // Utilities
-  'cron': lazy(() => import('../tools/utils/Cronometer')),
-  'timer': lazy(() => import('../tools/utils/Timer')),
-  'name-sort': lazy(() => import('../tools/utils/Sorter')),
-  'number-sort': lazy(() => import('../tools/utils/RandomNumberGenerator')),
-  'temp-convert': lazy(() => import('../tools/utils/TemperatureConverter')),
-  'length-convert': lazy(() => import('../tools/utils/LengthConverter')),
-  'weight-convert': lazy(() => import('../tools/utils/WeightConverter')),
-  'storage-convert': lazy(() => import('../tools/utils/VolumeConverter')),
-  'speed-convert': lazy(() => import('../tools/utils/SpeedConverter')),
-  'time-convert': lazy(() => import('../tools/utils/TimeConverter')),
-  'volume-convert': lazy(() => import('../tools/utils/VolumeConverter')),
+  'cron': () => import('../tools/utils/Cronometer'),
+  'timer': () => import('../tools/utils/Timer'),
+  'name-sort': () => import('../tools/utils/Sorter'),
+  'number-sort': () => import('../tools/utils/RandomNumberGenerator'),
+  'temp-convert': () => import('../tools/utils/TemperatureConverter'),
+  'length-convert': () => import('../tools/utils/LengthConverter'),
+  'weight-convert': () => import('../tools/utils/WeightConverter'),
+  'storage-convert': () => import('../tools/utils/VolumeConverter'),
+  'speed-convert': () => import('../tools/utils/SpeedConverter'),
+  'time-convert': () => import('../tools/utils/TimeConverter'),
+  'volume-convert': () => import('../tools/utils/VolumeConverter'),
 
   // Calculators
-  'calculator-percentage': lazy(() => import('../tools/calculators/CalculatorPercentage')),
-  'calculator-scientific': lazy(() => import('../tools/calculators/CalculatorScientific')),
-  'calculator-bmi': lazy(() => import('../tools/calculators/CalculatorBmi')),
-  'calculator-compound-interest': lazy(() => import('../tools/calculators/CalculatorCompoundInterest')),
-  'calculator-loan': lazy(() => import('../tools/calculators/CalculatorLoan')),
-  'calculator-tip': lazy(() => import('../tools/calculators/CalculatorTip')),
-  'calculator-discount': lazy(() => import('../tools/calculators/CalculatorDiscount')),
-  'calculator-age': lazy(() => import('../tools/calculators/CalculatorAge')),
-  'calculator-date-diff': lazy(() => import('../tools/calculators/CalculatorDateDiff')),
-  'calculator-retirement': lazy(() => import('../tools/calculators/CalculatorRetirement')),
-  'calculator-mortgage': lazy(() => import('../tools/calculators/CalculatorMortgage')),
-  'calculator-savings': lazy(() => import('../tools/calculators/CalculatorSavings')),
-  'calculator-inflation': lazy(() => import('../tools/calculators/CalculatorInflation')),
-  'calculator-roi': lazy(() => import('../tools/calculators/CalculatorROI')),
-  'calculator-break-even': lazy(() => import('../tools/calculators/CalculatorBreakEven')),
-  'calculator-salary': lazy(() => import('../tools/calculators/CalculatorSalary')),
-  'calculator-tax': lazy(() => import('../tools/calculators/CalculatorTax')),
-  'calculator-area': lazy(() => import('../tools/calculators/CalculatorArea')),
-  'calculator-volume': lazy(() => import('../tools/calculators/CalculatorVolume')),
-  'calculator-gpa': lazy(() => import('../tools/calculators/CalculatorGPA')),
-  'calculator-grade': lazy(() => import('../tools/calculators/CalculatorGrade')),
-  'calculator-velocity': lazy(() => import('../tools/calculators/CalculatorVelocity')),
-  'calculator-density': lazy(() => import('../tools/calculators/CalculatorDensity')),
-  'calculator-force': lazy(() => import('../tools/calculators/CalculatorForce')),
-  'calculator-energy': lazy(() => import('../tools/calculators/CalculatorEnergy')),
-  'calculator-power': lazy(() => import('../tools/calculators/CalculatorPower')),
-  'calculator-ohms-law': lazy(() => import('../tools/calculators/CalculatorOhmsLaw')),
-  'calculator-time': lazy(() => import('../tools/calculators/CalculatorTime')),
-  'calculator-statistics': lazy(() => import('../tools/calculators/CalculatorStatistics')),
-  'calculator-financial': lazy(() => import('../tools/calculators/CalculatorFinancial')),
+  'calculator-percentage': () => import('../tools/calculators/CalculatorPercentage'),
+  'calculator-scientific': () => import('../tools/calculators/CalculatorScientific'),
+  'calculator-bmi': () => import('../tools/calculators/CalculatorBmi'),
+  'calculator-compound-interest': () => import('../tools/calculators/CalculatorCompoundInterest'),
+  'calculator-loan': () => import('../tools/calculators/CalculatorLoan'),
+  'calculator-tip': () => import('../tools/calculators/CalculatorTip'),
+  'calculator-discount': () => import('../tools/calculators/CalculatorDiscount'),
+  'calculator-age': () => import('../tools/calculators/CalculatorAge'),
+  'calculator-date-diff': () => import('../tools/calculators/CalculatorDateDiff'),
+  'calculator-retirement': () => import('../tools/calculators/CalculatorRetirement'),
+  'calculator-mortgage': () => import('../tools/calculators/CalculatorMortgage'),
+  'calculator-savings': () => import('../tools/calculators/CalculatorSavings'),
+  'calculator-inflation': () => import('../tools/calculators/CalculatorInflation'),
+  'calculator-roi': () => import('../tools/calculators/CalculatorROI'),
+  'calculator-break-even': () => import('../tools/calculators/CalculatorBreakEven'),
+  'calculator-salary': () => import('../tools/calculators/CalculatorSalary'),
+  'calculator-tax': () => import('../tools/calculators/CalculatorTax'),
+  'calculator-area': () => import('../tools/calculators/CalculatorArea'),
+  'calculator-volume': () => import('../tools/calculators/CalculatorVolume'),
+  'calculator-gpa': () => import('../tools/calculators/CalculatorGPA'),
+  'calculator-grade': () => import('../tools/calculators/CalculatorGrade'),
+  'calculator-velocity': () => import('../tools/calculators/CalculatorVelocity'),
+  'calculator-density': () => import('../tools/calculators/CalculatorDensity'),
+  'calculator-force': () => import('../tools/calculators/CalculatorForce'),
+  'calculator-energy': () => import('../tools/calculators/CalculatorEnergy'),
+  'calculator-power': () => import('../tools/calculators/CalculatorPower'),
+  'calculator-ohms-law': () => import('../tools/calculators/CalculatorOhmsLaw'),
+  'calculator-time': () => import('../tools/calculators/CalculatorTime'),
+  'calculator-statistics': () => import('../tools/calculators/CalculatorStatistics'),
+  'calculator-financial': () => import('../tools/calculators/CalculatorFinancial'),
 
   // Additional programming tools
-  'signature-generate': lazy(() => import('../tools/programming/SignatureGenerator')),
-  'username-generate': lazy(() => import('../tools/programming/UsernameGenerator')),
-  'calendar-generate': lazy(() => import('../tools/programming/CalendarGenerator')),
-  'favicon-generate': lazy(() => import('../tools/programming/FaviconGenerator')),
-  'table-generate': lazy(() => import('../tools/programming/TableGenerator')),
-
-} as const;
-
-const ToolFallback = () => (
-  <div className="flex items-center justify-center min-h-[300px]">
-    <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary-500 border-t-transparent"></div>
-  </div>
-)
+  'signature-generate': () => import('../tools/programming/SignatureGenerator'),
+  'username-generate': () => import('../tools/programming/UsernameGenerator'),
+  'calendar-generate': () => import('../tools/programming/CalendarGenerator'),
+  'favicon-generate': () => import('../tools/programming/FaviconGenerator'),
+  'table-generate': () => import('../tools/programming/TableGenerator'),
+}
 
 export const ToolPage = () => {
   const { toolId } = useParams<{ toolId: string }>()
+  const [Component, setComponent] = useState<React.ComponentType<object> | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<Error | null>(null)
 
-  const ToolComponent = ToolComponents[toolId || '']
+  useEffect(() => {
+    const importFn = ToolComponents[toolId || '']
+    if (!importFn) {
+      setLoading(false)
+      return
+    }
 
-  if (!ToolComponent) {
+    setLoading(true)
+    setError(null)
+    setComponent(null)
+
+    importFn()
+      .then((module) => {
+        setComponent(() => module.default)
+        setLoading(false)
+      })
+      .catch((err) => {
+        setError(err)
+        setLoading(false)
+      })
+  }, [toolId])
+
+  if (!Component && !loading && !error) {
     return (
       <div className="max-w-4xl mx-auto py-16 text-center">
         <h1 className="text-3xl font-bold mb-4">Ferramenta não encontrada</h1>
@@ -146,11 +163,20 @@ export const ToolPage = () => {
   }
 
   return (
-    <Suspense fallback={<ToolFallback />}>
-      <CinematicBackground intensity="medium">
-        <ToolComponent />
-      </CinematicBackground>
-    </Suspense>
+    <CinematicBackground intensity="medium">
+      {loading && (
+        <div className="flex items-center justify-center min-h-[300px]">
+          <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary-500 border-t-transparent"></div>
+        </div>
+      )}
+      {error && (
+        <div className="max-w-4xl mx-auto p-6 text-center text-red-500">
+          <h2 className="text-2xl font-bold mb-4">Erro ao carregar ferramenta</h2>
+          <p>{error.message}</p>
+        </div>
+      )}
+      {Component && <Component />}
+    </CinematicBackground>
   )
 }
 
