@@ -29,6 +29,12 @@ export default defineConfig({
   },
   optimizeDeps: {
     // fraction.js needed for tailwindcss v4 PostCSS plugin
+    // @pdf-lib/standard-fonts must be included to resolve pdf-lib sub-dependency in Rolldown
     include: ['@pdf-lib/standard-fonts', 'pdf-lib', 'fraction.js']
+  },
+  build: {
+    rollupOptions: {
+      // Ensure @pdf-lib/standard-fonts is bundled, not externalized
+    }
   }
 })
