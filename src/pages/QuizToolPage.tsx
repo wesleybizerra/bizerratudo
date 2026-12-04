@@ -36,15 +36,25 @@ export const QuizToolPage = () => {
     setError(null)
     setComponent(null)
 
+    let mounted = true
+
     importFn()
       .then((module) => {
-        setComponent(module.default)
-        setLoading(false)
+        if (mounted) {
+          setComponent(() => module.default)
+          setLoading(false)
+        }
       })
       .catch((err) => {
-        setError(err)
-        setLoading(false)
+        if (mounted) {
+          setError(err)
+          setLoading(false)
+        }
       })
+
+    return () => {
+      mounted = false
+    }
   }, [tool])
 
   return (

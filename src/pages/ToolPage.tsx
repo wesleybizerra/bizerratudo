@@ -142,7 +142,7 @@ export const ToolPage = () => {
     importFn()
       .then((module) => {
         if (mounted) {
-          setComponent(module.default)
+          setComponent(() => module.default)
           setLoading(false)
         }
       })
