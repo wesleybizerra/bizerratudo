@@ -172,3 +172,4 @@ export const CaseConverter = () => {
     </div>
   )
 }
+export default CaseConverter

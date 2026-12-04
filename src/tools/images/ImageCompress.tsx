@@ -195,3 +195,4 @@ export const ImageCompress = () => {
     </div>
   )
 }
+export default ImageCompress

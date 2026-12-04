@@ -170,3 +170,4 @@ export const JsonFormatter = () => {
     </div>
   )
 }
+export default JsonFormatter

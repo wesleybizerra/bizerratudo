@@ -117,3 +117,4 @@ const StatCard = ({ title, value, icon }: { title: string; value: number; icon: 
     <p className="text-sm text-gray-600 dark:text-gray-400">{title}</p>
   </div>
 )
+export default TextCounter

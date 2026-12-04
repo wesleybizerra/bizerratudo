@@ -104,3 +104,4 @@ export const RandomNameGenerator = () => {
     </div>
   )
 }
+export default RandomNameGenerator

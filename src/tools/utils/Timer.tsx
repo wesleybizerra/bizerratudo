@@ -146,3 +146,4 @@ export const Timer = () => {
     </div>
   )
 }
+export default Timer

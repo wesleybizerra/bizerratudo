@@ -119,3 +119,4 @@ export const DuplicateRemover = () => {
     </div>
   )
 }
+export default DuplicateRemover

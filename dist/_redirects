@@ -1,6 +1,2 @@
-# Redirects for SPA routing
-/calculators/* /calculators
-/quizzes/* /quizzes
-/education/* /education
-/tools/* /tools
-/  /
+# SPA redirect - must be first
+/* /index.html 200

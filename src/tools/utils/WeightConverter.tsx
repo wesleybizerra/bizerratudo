@@ -167,3 +167,4 @@ export const WeightConverter = () => {
     </div>
   )
 }
+export default WeightConverter

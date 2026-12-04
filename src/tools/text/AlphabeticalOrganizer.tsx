@@ -178,3 +178,4 @@ export const AlphabeticalOrganizer = () => {
     </div>
   )
 }
+export default AlphabeticalOrganizer

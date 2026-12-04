@@ -185,3 +185,4 @@ export const TemperatureConverter = () => {
     </div>
   )
 }
+export default TemperatureConverter

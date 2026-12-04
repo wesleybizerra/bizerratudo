@@ -162,3 +162,4 @@ export const VolumeConverter = () => {
     </div>
   )
 }
+export default VolumeConverter

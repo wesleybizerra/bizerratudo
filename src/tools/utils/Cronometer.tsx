@@ -218,3 +218,4 @@ export const Cronometer = () => {
     </div>
   )
 }
+export default Cronometer

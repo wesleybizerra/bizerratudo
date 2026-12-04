@@ -153,3 +153,4 @@ export const TimeConverter = () => {
     </div>
   )
 }
+export default TimeConverter

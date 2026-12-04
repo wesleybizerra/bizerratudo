@@ -178,3 +178,4 @@ export const LoremIpsumGenerator = () => {
     </div>
   )
 }
+export default LoremIpsumGenerator

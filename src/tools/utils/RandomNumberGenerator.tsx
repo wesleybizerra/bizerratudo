@@ -95,3 +95,4 @@ export const RandomNumberGenerator = () => {
     </div>
   )
 }
+export default RandomNumberGenerator

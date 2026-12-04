@@ -132,3 +132,4 @@ export const DuplicateSpacesRemover = () => {
     </div>
   )
 }
+export default DuplicateSpacesRemover

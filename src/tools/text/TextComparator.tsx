@@ -155,3 +155,4 @@ const StatBox = ({ title, value, color }: { title: string; value: number; color:
     <p className="text-sm text-gray-600 dark:text-gray-400">{title}</p>
   </div>
 )
+export default TextComparator

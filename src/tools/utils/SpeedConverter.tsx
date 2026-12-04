@@ -152,3 +152,4 @@ export const SpeedConverter = () => {
     </div>
   )
 }
+export default SpeedConverter

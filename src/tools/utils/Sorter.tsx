@@ -164,3 +164,4 @@ export const Sorter = () => {
     </div>
   )
 }
+export default Sorter

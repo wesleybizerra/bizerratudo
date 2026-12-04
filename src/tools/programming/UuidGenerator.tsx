@@ -112,3 +112,4 @@ export const UuidGenerator = () => {
     </div>
   )
 }
+export default UuidGenerator

@@ -135,3 +135,4 @@ export const UrlEncoder = () => {
     </div>
   )
 }
+export default UrlEncoder
